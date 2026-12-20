@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/dseg7-classic@5.3.1/index.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Researcher's Quiz</title>
+
+  <style>
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #5a524b;
+      color: #f3e6d3;
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.8;
+    }
+
+    .container {
+      max-width: 700px;
+      margin: 30px auto;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 16px;
+      padding: 25px;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      text-align: center;
+      color: #e6c8a0;
+    }
+
+    .question {
+      margin-bottom: 22px;
+    }
+
+    .question label {
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    input {
+      width: 100%;
+      max-width: 180px;
+      box-sizing: border-box;
+      padding: 10px;
+      font-size: 1.1rem;
+      border-radius: 8px;
+      border: 1px solid #d9b991;
+      background: #f3e6d3;
+      color: #2f2925;
+    }
+
+    button {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      margin-top: 25px;
+      border: none;
+      border-radius: 999px;
+      background: #d9b991;
+      color: #2f2925;
+      font-size: 1.1rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover {
+      opacity: 0.85;
+    }
+
+    #message {
+      text-align: center;
+      margin-top: 20px;
+      font-weight: bold;
+    }
+
+    .back {
+      text-align: center;
+      margin-top: 25px;
+    }
+
+    a {
+      color: #d9b991;
+    }
+
+   .score-panel {
+  width: 110px;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 10px;
+  text-align: center;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+    
+    .score-title {
+      color: #d9b991;
+      font-weight: bold;
+    }
+    
+   .score-number {
+  font-family: "DSEG7 Classic", sans-serif;
+  font-size: 2.8rem;
+  font-weight: 400;
+  color: #ff492e;
+  background: #100705;
+  padding: 12px 10px;
+  border: 2px solid #ff492e;
+  border-radius: 5px;
+  text-shadow:
+    0 0 3px #ff492e,
+    0 0 8px #ff3015,
+    0 0 18px #ff3015;
+  font-variant-numeric: tabular-nums;
+}
+    
+    .score-total {
+      color: #f3e6d3;
+      font-size: 0.9rem;
+    }
+    
+    .score-number.success {
+      color: #ff492e;
+    }
+    
+    @media (max-width: 600px) {
+    .score-panel {
+      width: 100%;
+      height: 100px;
+    }
+  
+    .score-number {
+      font-size: 3rem;
+    }
+  }
+     /* 認定証作成 */
+      #certificateArea {
+        margin-top: 25px;
+        padding: 20px;
+        background: rgba(217, 185, 145, 0.08);
+        border: 1px solid #d9b991;
+        border-radius: 12px;
+      }
+      
+      #certificateArea label {
+        font-weight: bold;
+        color: #e6c8a0;
+      }
+      
+      #certificateArea input {
+        margin-bottom: 10px;
+      }
+      
+      #certificateArea .button {
+        display: block;
+        text-align: center;
+        margin-top: 20px;
+      }
+
+
+        .button {
+      display: inline-block;
+      padding: 14px 24px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-weight: bold;
+      background: #d9b991;
+      color: #2f2925;
+      cursor: pointer;
+    }
+    
+    .button:hover {
+      opacity: 0.85;
+    }
+
+    /* 問題文 */
+.question-list {
+  margin-bottom: 30px;
+}
+
+.question-list p {
+  margin: 10px 0;
+}
+
+/* 回答欄と正解数の横並び */
+.answer-layout {
+  display: flex;
+  align-items: stretch;
+  gap: 15px;
+}
+
+/* 回答欄 */
+.answer-area {
+  flex: 1;
+  min-width: 0;
+}
+
+.answer-title {
+  margin-bottom: 10px;
+  font-weight: bold;
+  color: #d9b991;
+}
+
+/* 8個の回答マス */
+.answer-inputs {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.answer-inputs input {
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  height: 48px;
+  padding: 5px;
+  text-align: center;
+  font-size: 1.2rem;
+}
+
+/* 正解数の枠 */
+.score-panel {
+  width: 110px;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  background: #211d1a;
+  border: 2px solid #d9b991;
+  border-radius: 14px;
+  padding: 10px;
+  text-align: center;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* スマートフォン向け */
+@media (max-width: 600px) {
+  .answer-layout {
+    flex-wrap: wrap;
+  }
+
+  .answer-area {
+    flex-basis: 100%;
+  }
+
+  .score-panel {
+    width: 100%;
+    height: 100px;
+  }
+}
+      </style>
+</head>
+
+<body>
+
+  <div class="container">
+
+    <h1>隠し要素への道（The way to secret page）</h1>
+
+    <section class="card">
+      <p>
+        このページへたどり着いたあなたへ。<br>
+        よくここに来ましたね。ここからは隠し要素です。
+        この下にある8問の問題を解いてください。
+      </p>
+
+      <p>
+        それぞれの答えを数字で入力してください。
+        第1問から第8問の答えを入力し、8問すべて正解していれば特典進呈ページへ進みます。
+        正解数が7問以下の場合、その分だけ正解数が表示されます。8問正解するまで何度も挑戦できます。
+        正解数を頼りに最後までたどり着いて下さい！
+        解説ページと北海道大学総合博物館公式サイトから出題しているので、困ったときはこれらを参考にしてください！
+      </p>
+    </section>
+
+  <section class="card">
+
+  <!-- 問題文を先にまとめて表示 -->
+  <div class="question-list">
+    <p>問題</p>
+    
+    <p>第1問：北海道大学総合博物館は通常、週に何日休館しますか？</p>
+
+    <p>第2問：北海道大学総合博物館の入場料はいくらですか？（無料の場合は0）</p>
+
+    <p>第3問：この博物館の展示は何階までありますか？</p>
+
+    <p>第4問：北海道大学総合博物館は、通常10:00から1『?』:00まで開館しています。『?』に入る数字は何ですか？</p>
+
+    <p>第5問：北海道大学総合博物館は北10条西何丁目にありますか？</p>
+
+    <p>第6問：次の文は、北海道大学総合博物館の中にある施設の名前の紹介です。しかし、『』の中の文字には間違いが含まれています。間違えている文字数は何文字ですか？<br>
+      北海道大学総合博物館のカフェは『ほらす』、ミュージアムショップは『ぽとる』です。</p>
+
+    <p>第7問：このコースターのデザインのもととなったデザイン画像は、完成品の画像も含めて上から何番目ですか？</p>
+
+    <p>第8問：このコースターの厚みは約何ミリですか？</p>
+
+  </div>
+
+  <!-- 回答欄と正解数 -->
+  <form id="quizForm">
+
+    <div class="answer-layout">
+
+      <div class="answer-area">
+
+        <div class="answer-title">回答 ※第1問の答えを1番左、第8問の答えを1番右に入力してください。</div>
+
+        <div class="answer-inputs">
+
+          <input type="number" id="q1" min="0" required>
+          <input type="number" id="q2" min="0" required>
+          <input type="number" id="q3" min="0" required>
+          <input type="number" id="q4" min="0" required>
+          <input type="number" id="q5" min="0" required>
+          <input type="number" id="q6" min="0" required>
+          <input type="number" id="q7" min="0" required>
+          <input type="number" id="q8" min="0" required>
+
+        </div>
+
+      </div>
+
+      <!-- 正解数の表示 -->
+      <div class="score-panel">
+
+        <!--div class="score-title">正解数</div-->
+
+        <div class="score-number" id="scoreNumber">-</div>
+
+        <!--div class="score-total">/ 8 問</div-->
+
+      </div>
+
+    </div>
+
+    <button type="submit">答え合わせ</button>
+
+  </form>
+
+  <p id="message"></p>
+
+</section>
+<!-- 全問正解後に表示する認定証発行画面 -->
+<div id="certificateArea" style="display: none;">
+
+  <hr style="border-color: #d9b991; margin: 30px 0;">
+
+  <h2 style="text-align: center; color: #e6c8a0;">
+    全問正解です！
+  </h2>
+
+  <p>
+    おめでとうございます！<br>
+    8問すべて正解したため、隠しコンテンツへ入室することが認められました！<br>
+    認定証を発行するため、ニックネームを入力してください。
+  </p>
+
+  <label for="nickname">ニックネーム</label><br>
+
+  <input
+    type="text"
+    id="nickname"
+    maxlength="33"
+    placeholder="例：アンモナイト博士"
+    style="max-width: 300px; width: 100%; margin-top: 8px;"
+  >
+
+  <p style="font-size: 0.85rem; color: #ccb59a;">
+    ※ニックネームは33文字以内で入力してください。
+  </p>
+
+  <button type="button" id="downloadPNG">
+    認定証を画像でダウンロード
+  </button>
+
+  <button type="button" id="downloadPDF">
+    認定証をPDFでダウンロード
+  </button>
+
+  <p id="certificateMessage"></p>
+
+  <a class="button" href="secret.html">
+     ボーナスコンテンツへ進む<br>
+    ※認定証を発行したい場合は、先にダウンロードしてからここを押してください。
+  </a>
+
+</div>
+
+
+</section>
+
+    <div class="back">
+     <a class="button" href="index.html">
+    ← 解説ページに戻る
+  </a>
+    </div>
+
+  </div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  
+<script>
+   
+
+const correctAnswers = [
+  "1", "0", "3", "7", "8", "2", "9", "5"
+];
+
+document.getElementById("quizForm").addEventListener("submit", function(event) {
+  event.preventDefault();
+
+  let correctCount = 0;
+
+  for (let i = 1; i <= 8; i++) {
+    const answer = document.getElementById("q" + i).value.trim();
+
+    if (answer === "") {
+      document.getElementById("message").textContent =
+        "すべての問題に回答してください。";
+      return;
+    }
+
+    if (answer === correctAnswers[i - 1]) {
+      correctCount++;
+    }
+  }
+
+  const scoreNumber = document.getElementById("scoreNumber");
+  scoreNumber.textContent = correctCount;
+  scoreNumber.classList.remove("success");
+
+  if (correctCount === 8) {
+
+    scoreNumber.classList.add("success");
+
+    document.getElementById("message").textContent =
+      "全問正解です！！";
+
+    // 認定証の入力画面を表示
+    document.getElementById("certificateArea").style.display = "block";
+
+   // 回答欄と答え合わせボタンだけを隠す
+    document.querySelector(".answer-area").style.display = "none";
+    document.querySelector('#quizForm button[type="submit"]').style.display = "none";
+
+    // 認定証の入力画面まで移動
+    document.getElementById("certificateArea").scrollIntoView({
+      behavior: "smooth"
+    });
+
+  } /*else {
+
+    document.getElementById("message").textContent =
+      "残念！8問中、正解は " + correctCount +
+      " 問です。もう一度挑戦してください！";
+
+  }*/
+});
+
+
+// 認定証を描く
+function createCertificate() {
+
+  const nickname = document.getElementById("nickname").value.trim();
+
+  if (nickname === "") {
+    document.getElementById("certificateMessage").textContent =
+      "ニックネームを入力してください！";
+    return null;
+  }
+
+  const canvas = document.createElement("canvas");
+  canvas.width = 1200;
+  canvas.height = 850;
+
+  const ctx = canvas.getContext("2d");
+
+ 
+  // 背景（黄色系グラデーション）
+  const gradient = ctx.createLinearGradient(0, 0, 1200, 850);
+  
+  gradient.addColorStop(0, "#fff4c2");
+  gradient.addColorStop(0.5, "#f5e6a8");
+  gradient.addColorStop(1, "#ead18a");
+  
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, 1200, 850);
+
+  // 外枠
+  ctx.strokeStyle = "#6b3e27";
+  ctx.lineWidth = 18;
+  ctx.strokeRect(35, 35, 1130, 780);
+
+  // 内枠
+  ctx.strokeStyle = "#b58b5e";
+  ctx.lineWidth = 4;
+  ctx.strokeRect(60, 60, 1080, 730);
+
+  // タイトル
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#5a321f";
+  ctx.font = "bold 48px sans-serif";
+  ctx.fillText("隠しコンテンツ　到達認定証【2】", 600, 180);
+
+  // 飾り線
+  ctx.strokeStyle = "#b58b5e";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(220, 225);
+  ctx.lineTo(980, 225);
+  ctx.stroke();
+
+  // ニックネーム
+  let nameFontSize = 55;
+  ctx.font = "bold " + nameFontSize + "px sans-serif";
+
+  while (ctx.measureText(nickname).width > 850 && nameFontSize > 32) {
+    nameFontSize -= 2;
+    ctx.font = "bold " + nameFontSize + "px sans-serif";
+  }
+
+  ctx.fillStyle = "#8b3d2e";
+  ctx.fillText(nickname + " 殿", 600, 320);
+
+  // 認定文
+  ctx.fillStyle = "#3b2b21";
+  ctx.font = "32px sans-serif";
+  ctx.fillText("上の者は、解説ページから隠し要素を発見し、", 600, 420);
+  ctx.fillText("8問すべてのクイズに正解し、隠しコンテンツまで到達しました。", 600, 470);
+  ctx.fillText("よって、これを賞します。", 600, 520);
+
+  // 日付
+  const today = new Date();
+  const dateText = today.toLocaleDateString("ja-JP", {
+    year: "numeric",
+    month: "long",
+    day: "numeric"
+  });
+
+  ctx.font = "30px sans-serif";
+  ctx.fillText("認定日：" + dateText, 600, 620);
+
+  // 発行元
+  ctx.font = "24px sans-serif";
+  ctx.fillStyle = "#6b3e27";
+  ctx.fillText("2025年度（令和7年度）北海道大学総合博物館　学生企画", 600, 700);
+  ctx.fillText("北海道大学総合博物館限定・発掘！ラバーコースター制作グループ", 600, 740);
+
+  return canvas;
+}
+
+
+// PNG画像のダウンロード
+document.getElementById("downloadPNG").addEventListener("click", function() {
+
+  const canvas = createCertificate();
+
+  if (!canvas) return;
+
+  const link = document.createElement("a");
+  link.download = "Acceptance[2].png";
+  link.href = canvas.toDataURL("image/png");
+  link.click();
+
+  document.getElementById("certificateMessage").textContent =
+    "認定証をダウンロードしました！";
+});
+
+
+// PDFのダウンロード
+document.getElementById("downloadPDF").addEventListener("click", function() {
+
+  const canvas = createCertificate();
+
+  if (!canvas) return;
+
+  const imageData = canvas.toDataURL("image/png");
+
+  const { jsPDF } = window.jspdf;
+
+  const pdf = new jsPDF({
+    orientation: "landscape",
+    unit: "mm",
+    format: "a4"
+  });
+
+  pdf.addImage(imageData, "PNG", 0, 0, 297, 210);
+  pdf.save("Acceptance[2].pdf");
+
+  document.getElementById("certificateMessage").textContent =
+    "認定証をPDFでダウンロードしました！";
+});
+
+  </script>
+
+</body>
+</html>
